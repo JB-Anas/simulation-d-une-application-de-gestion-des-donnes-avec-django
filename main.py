@@ -14,25 +14,17 @@ def main():
         choix = input("choisissez une option :")
 
         if choix == "1":
-            tentative=0
             email=input("Email : ")
-            password=input("mot de passe")
+            password=input("mot de passe: ")
 
             role,user_info=authentification.login(email,password)
 
-            if role=="administrateur":
+            if role=="administrateurs":
                 admin.menu_admin(user_info)
             elif role == "etudiants":
                 etudiant.menu_etudiant(user_info)
             elif role == "enseignants":
                 enseignant.menu_enseignant(user_info)
-        
-        else:
-            tentative += 1
-            print(f"Échec. Tentatives restantes : {3 - tentative}")
-
-        if tentative==3:
-            print("Accès refusé : 3 échecs consécutifs.")
 
         elif choix == "2":
             authentification.inscription()

@@ -23,7 +23,7 @@ def menu_enseignant(user_info):
 def afficher_etudiant():
     print("\n--- LISTE DES ÉTUDIANTS ---")
     for user_dict in data.etudiants:
-        for uid,info in user_dict:
+        for uid,info in user_dict.items():
             print(f"ID: {uid} | Nom: {info['nom']} | Email: {info['email']}")
 
 def saisir_notes():
