@@ -1,6 +1,7 @@
 import authentification
 import admin
-
+import etudiant
+import enseignant
 def main():
     while True:
         print("\n" + "="*20)
@@ -17,11 +18,15 @@ def main():
             email=input("Email : ")
             password=input("mot de passe")
 
-            role,user_info=authentification.connexion(email,password)
+            role,user_info=authentification.login(email,password)
 
             if role=="administrateur":
                 admin.menu_admin(user_info)
-            break
+            elif role == "etudiants":
+                etudiant.menu_etudiant(user_info)
+            elif role == "enseignants":
+                enseignant.menu_enseignant(user_info)
+        
         else:
             tentative += 1
             print(f"Échec. Tentatives restantes : {3 - tentative}")
