@@ -34,7 +34,7 @@ def suprimer_utilisateur():
     
     for liste in toute_les_liste:
         for user_dict in liste:
-            if target_Id in user_dict: 
+            if target_Id in user_dict:
                 liste.remove(user_dict)
                 data.sauvegarder() 
                 print(f"L'utilisateur avec l'ID {target_Id} a été supprimé.")
