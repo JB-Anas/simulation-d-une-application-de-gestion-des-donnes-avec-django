@@ -1,0 +1,166 @@
+{% extends "core/base.html" %}
+{% block title %}Mes Étudiants{% endblock %}
+{% block page_title %}Espace Enseignant{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<div class="stats-grid" style="margin-bottom:24px">
+  <div class="stat-card">
+    <div class="stat-icon ic-blue">🎓</div>
+    <div>
+      <div class="stat-val">{{ total_etudiants }}</div>
+      <div class="stat-lbl">Étudiants actifs</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon ic-green">📝</div>
+    <div>
+      <div class="stat-val">{{ total_notes_ajoutees }}</div>
+      <div class="stat-lbl">Notes que j'ai ajoutées</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="align-items:start">
+
+  <!-- Students table -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">🎓 Liste des étudiants</span>
+    </div>
+    <div class="table-wrap">
+      {% if etudiants %}
+      <table>
+        <thead>
+          <tr>
+            <th>Étudiant</th>
+            <th>Nb. notes</th>
+            <th>Moyenne</th>
+            <th>Niveau</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in etudiants %}
+          <tr>
+            <td>
+              <div style="font-weight:600">{{ e.nom }}</div>
+              <div style="font-size:12px;color:var(--text-m)">{{ e.email }}</div>
+            </td>
+            <td style="color:var(--text-m)">{{ e.nb_notes }}</td>
+            <td>
+              {% if e.moyenne %}
+              <span class="score
+                {% if e.moyenne >= 16 %}score-great
+                {% elif e.moyenne >= 12 %}score-good
+                {% elif e.moyenne >= 10 %}score-ok
+                {% else %}score-low{% endif %}">
+                {{ e.moyenne|floatformat:1 }}/20
+              </span>
+              {% else %}
+              <span style="color:var(--text-l)">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if e.moyenne %}
+                {% if e.moyenne >= 16 %}<span class="badge badge-success">Très Bien</span>
+                {% elif e.moyenne >= 14 %}<span class="badge badge-info">Bien</span>
+                {% elif e.moyenne >= 12 %}<span class="badge badge-warning">Assez Bien</span>
+                {% elif e.moyenne >= 10 %}<span class="badge badge-passable">Passable</span>
+                {% else %}<span class="badge badge-danger">Insuffisant</span>{% endif %}
+              {% else %}
+                <span style="color:var(--text-l);font-size:12px">Pas encore noté</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🎓</div>
+        <div class="empty-text">Aucun étudiant inscrit</div>
+        <div class="empty-sub">Demandez à l'administrateur d'ajouter des étudiants.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right column: add note form + recent notes -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Add note form -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">➕ Ajouter une note</span>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label class="form-label">Étudiant</label>
+            {{ form.etudiant }}
+            {% if form.etudiant.errors %}<div class="form-error">{{ form.etudiant.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Matière</label>
+            {{ form.matiere }}
+            {% if form.matiere.errors %}<div class="form-error">{{ form.matiere.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Note (sur 20)</label>
+            {{ form.valeur }}
+            {% if form.valeur.errors %}<div class="form-error">{{ form.valeur.errors.0 }}</div>{% endif %}
+          </div>
+
+          {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-bottom:12px">{{ form.non_field_errors.0 }}</div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+            ✅ &nbsp;Enregistrer la note
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Recent notes I added -->
+    {% if notes_recentes %}
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🕐 Mes dernières notes</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Étudiant</th><th>Matière</th><th>Note</th></tr>
+          </thead>
+          <tbody>
+            {% for n in notes_recentes %}
+            <tr>
+              <td style="font-weight:600">{{ n.etudiant.nom }}</td>
+              <td style="color:var(--text-m)">{{ n.matiere }}</td>
+              <td>
+                <span class="score
+                  {% if n.valeur >= 16 %}score-great
+                  {% elif n.valeur >= 12 %}score-good
+                  {% elif n.valeur >= 10 %}score-ok
+                  {% else %}score-low{% endif %}">
+                  {{ n.valeur }}/20
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+  </div><!-- /right -->
+
+</div>
+{% endblock %}

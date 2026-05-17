@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — GestionData</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#2563eb;--primary-d:#1d4ed8;
+  --text:#1e293b;--text-m:#475569;--text-l:#94a3b8;
+  --border:#e2e8f0;--card:#ffffff;--bg:#f1f5f9;
+  --red-bg:#fee2e2;--red-t:#991b1b;
+  --green-bg:#d1fae5;--green-t:#065f46;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#1e293b 100%);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.login-wrap{
+  background:var(--card);border-radius:16px;
+  box-shadow:0 25px 60px rgba(0,0,0,.35);
+  width:100%;max-width:420px;overflow:hidden;
+}
+.login-header{
+  background:linear-gradient(135deg,var(--primary),#7c3aed);
+  padding:32px 36px;text-align:center;
+}
+.login-logo{font-size:40px;margin-bottom:8px}
+.login-title{color:#fff;font-size:22px;font-weight:700}
+.login-sub  {color:rgba(255,255,255,.75);font-size:13px;margin-top:4px}
+
+.login-body{padding:32px 36px}
+
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:6px}
+.form-input{
+  width:100%;padding:10px 14px;
+  border:1.5px solid var(--border);border-radius:9px;
+  font-size:14px;color:var(--text);background:#fff;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.btn-login{
+  width:100%;padding:11px;border:none;border-radius:9px;
+  background:var(--primary);color:#fff;
+  font-size:15px;font-weight:600;cursor:pointer;
+  transition:background .15s,box-shadow .15s;margin-top:6px;
+}
+.btn-login:hover{background:var(--primary-d);box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.btn-login:disabled{opacity:.6;cursor:not-allowed}
+
+.alert{
+  padding:10px 14px;border-radius:8px;font-size:13.5px;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.alert-error  {background:var(--red-bg);color:var(--red-t)}
+.alert-success{background:var(--green-bg);color:var(--green-t)}
+
+.demo-box{
+  margin-top:24px;padding:14px 16px;
+  background:#f8fafc;border-radius:10px;border:1px solid var(--border);
+}
+.demo-title{font-size:12px;font-weight:700;color:var(--text-m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.demo-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-m);margin-bottom:4px}
+.demo-row code{
+  background:#e2e8f0;padding:1px 6px;border-radius:4px;
+  font-size:12px;color:var(--text);font-family:monospace;
+}
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-header">
+    <div class="login-logo">🎓</div>
+    <div class="login-title">GestionData</div>
+    <div class="login-sub">Système de gestion des données scolaires</div>
+  </div>
+
+  <div class="login-body">
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">
+        {% if message.tags == 'error' %}❌{% else %}✅{% endif %} {{ message }}
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if locked %}
+      <div class="alert alert-error">🔒 Compte temporairement bloqué. Rafraîchissez la page.</div>
+    {% else %}
+    <form method="post" autocomplete="off">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label" for="id_email">Adresse email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div style="color:#ef4444;font-size:12px;margin-top:4px">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_password">Mot de passe</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <div style="color:#ef4444;font-size:12px;margin-top:4px">{{ form.password.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn-login">Se connecter →</button>
+    </form>
+    {% endif %}
+
+    <div class="demo-box">
+      <div class="demo-title">🔑 Comptes de démonstration</div>
+      <div class="demo-row"><span>Administrateur</span><code>admin@mail.com / admin123</code></div>
+      <div class="demo-row"><span>Enseignant</span><code>sara@mail.com / sara123</code></div>
+      <div class="demo-row"><span>Étudiant</span><code>ali@mail.com / ali123</code></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

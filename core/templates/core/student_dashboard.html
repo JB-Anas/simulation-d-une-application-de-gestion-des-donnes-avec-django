@@ -1,0 +1,99 @@
+{% extends "core/base.html" %}
+{% block title %}Mes Notes{% endblock %}
+{% block page_title %}Mes Notes{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:24px">
+  <div class="stat-card">
+    <div class="stat-icon ic-blue">📝</div>
+    <div>
+      <div class="stat-val">{{ total_notes }}</div>
+      <div class="stat-lbl">Notes reçues</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon {% if moyenne >= 14 %}ic-green{% elif moyenne >= 10 %}ic-orange{% else %}ic-teal{% endif %}">⭐</div>
+    <div>
+      <div class="stat-val">{{ moyenne }}<span style="font-size:16px;font-weight:400;color:var(--text-m)">/20</span></div>
+      <div class="stat-lbl">Moyenne générale</div>
+    </div>
+  </div>
+  {% if mention %}
+  <div class="stat-card">
+    <div class="stat-icon ic-purple">🏅</div>
+    <div>
+      <div style="font-size:20px;font-weight:700">
+        <span class="badge badge-{{ mention.1 }}">{{ mention.0 }}</span>
+      </div>
+      <div class="stat-lbl">Mention</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Notes table -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">📋 Détail de mes notes</span>
+  </div>
+  <div class="table-wrap">
+    {% if notes %}
+    <table>
+      <thead>
+        <tr>
+          <th>Matière</th>
+          <th>Note</th>
+          <th>Appréciation</th>
+          <th>Enseignant</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for note in notes %}
+        <tr>
+          <td><strong>{{ note.matiere }}</strong></td>
+          <td>
+            <span class="score
+              {% if note.valeur >= 16 %}score-great
+              {% elif note.valeur >= 12 %}score-good
+              {% elif note.valeur >= 10 %}score-ok
+              {% else %}score-low{% endif %}">
+              {{ note.valeur }}/20
+            </span>
+          </td>
+          <td>
+            {% if note.valeur >= 16 %}
+              <span class="badge badge-success">Très Bien</span>
+            {% elif note.valeur >= 14 %}
+              <span class="badge badge-info">Bien</span>
+            {% elif note.valeur >= 12 %}
+              <span class="badge badge-warning">Assez Bien</span>
+            {% elif note.valeur >= 10 %}
+              <span class="badge badge-passable">Passable</span>
+            {% else %}
+              <span class="badge badge-danger">Insuffisant</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--text-m)">
+            {{ note.ajoute_par.nom|default:"—" }}
+          </td>
+          <td style="color:var(--text-m);font-size:12.5px">
+            {{ note.date_ajout|date:"d/m/Y" }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">Aucune note pour le moment</div>
+      <div class="empty-sub">Vos notes apparaîtront ici dès qu'un enseignant en ajoute.</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

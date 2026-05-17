@@ -1,0 +1,101 @@
+{% extends "core/base.html" %}
+{% block title %}Tableau de bord Admin{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+
+<!-- Stats row -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon ic-blue">👥</div>
+    <div>
+      <div class="stat-val">{{ total_users }}</div>
+      <div class="stat-lbl">Utilisateurs actifs</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon ic-teal">🎓</div>
+    <div>
+      <div class="stat-val">{{ total_etudiants }}</div>
+      <div class="stat-lbl">Étudiants</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon ic-green">📚</div>
+    <div>
+      <div class="stat-val">{{ total_enseignants }}</div>
+      <div class="stat-lbl">Enseignants</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon ic-purple">📝</div>
+    <div>
+      <div class="stat-val">{{ total_notes }}</div>
+      <div class="stat-lbl">Notes enregistrées</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon ic-orange">🔐</div>
+    <div>
+      <div class="stat-val">{{ total_admins }}</div>
+      <div class="stat-lbl">Administrateurs</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent users table -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">👥 Derniers utilisateurs inscrits</span>
+    <a href="{% url 'admin_users' %}" class="btn btn-ghost btn-sm">Voir tous →</a>
+  </div>
+  <div class="table-wrap">
+    {% if recent_users %}
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Date d'inscription</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in recent_users %}
+        <tr>
+          <td>
+            <div class="flex gap-2">
+              <div style="
+                width:30px;height:30px;border-radius:50%;
+                background:{% if u.role == 'administrateur' %}#fef3c7{% elif u.role == 'etudiant' %}#dbeafe{% else %}#d1fae5{% endif %};
+                display:flex;align-items:center;justify-content:center;
+                font-weight:700;font-size:12px;
+                color:{% if u.role == 'administrateur' %}#92400e{% elif u.role == 'etudiant' %}#1e40af{% else %}#065f46{% endif %};
+              ">{{ u.nom|first|upper }}</div>
+              <strong>{{ u.nom }}</strong>
+            </div>
+          </td>
+          <td style="color:var(--text-m)">{{ u.email }}</td>
+          <td>
+            <span class="badge badge-{{ u.role }}">
+              {% if u.role == 'administrateur' %}🔐 Admin
+              {% elif u.role == 'etudiant' %}🎓 Étudiant
+              {% else %}📚 Enseignant{% endif %}
+            </span>
+          </td>
+          <td style="color:var(--text-m)">{{ u.date_creation|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">👤</div>
+      <div class="empty-text">Aucun utilisateur pour le moment</div>
+      <div class="empty-sub"><a href="{% url 'admin_users' %}" style="color:var(--primary)">Ajouter le premier utilisateur →</a></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

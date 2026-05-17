@@ -1,0 +1,50 @@
+{
+    "administrateurs": [
+        {
+            "1": {
+                "nom": "Admin1",
+                "email": "admin@mail.com",
+                "password": "123"
+            }
+        },
+        {
+            "6": {
+                "nom": "ahmad",
+                "email": "ahmad@gmail.com",
+                "password": "e54124f82bd4a2b1a0309ae4adaa6dd6$4298e3fc34965afa7ef5125f21fb87eeece444ea4211046297b3e0e1d9921067"
+            }
+        }
+    ],
+    "etudiants": [
+        {
+            "2": {
+                "nom": "Ali",
+                "email": "ali@mail.com",
+                "password": "abc"
+            }
+        },
+        {
+            "4": {
+                "nom": "TestUser",
+                "email": "test@mail.com",
+                "password": "test123"
+            }
+        }
+    ],
+    "enseignants": [
+        {
+            "3": {
+                "nom": "Sara",
+                "email": "sara@mail.com",
+                "password": "xyz"
+            }
+        },
+        {
+            "5": {
+                "nom": "Prof1",
+                "email": "prof1@mail.com",
+                "password": "prof123"
+            }
+        }
+    ]
+}
