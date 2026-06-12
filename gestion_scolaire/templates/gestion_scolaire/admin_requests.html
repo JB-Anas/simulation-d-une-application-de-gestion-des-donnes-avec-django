@@ -1,0 +1,126 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Demandes & Réclamations - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Gestion des Demandes & Réclamations</h1>
+</div>
+
+<!-- Document Requests Section -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+        <h2 class="card-title">Demandes de Documents Administratifs</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Étudiant</th>
+                    <th>Document Demandé</th>
+                    <th>Statut Actuel</th>
+                    <th style="text-align: right;">Décisions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in demandes %}
+                <tr>
+                    <td style="color: var(--text-light); font-size: 0.85rem;">{{ d.date_demande|date:"d M Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'user_details' d.etudiant.id %}" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">
+                            {{ d.etudiant.get_full_name }}
+                        </a>
+                    </td>
+                    <td><strong>{{ d.get_type_document_display }}</strong></td>
+                    <td>
+                        <span class="badge {% if d.statut == 'approuve' %}badge-success{% elif d.statut == 'rejete' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ d.get_statut_display }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        {% if d.statut == 'en_attente' %}
+                        <div style="display: inline-flex; gap: 0.25rem;">
+                            <a href="{% url 'process_document_request' d.id 'approuve' %}" class="btn-primary btn-sm" style="background-color: var(--success); border: none;">Approuver / Prêt</a>
+                            <a href="{% url 'process_document_request' d.id 'rejete' %}" class="btn-danger btn-sm">Rejeter</a>
+                        </div>
+                        {% else %}
+                        <span style="font-size: 0.85rem; color: var(--text-light); font-style: italic;">Traité</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-light); padding: 1.5rem;">Aucune demande en attente.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Score Reclamations Section -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Contestations de Notes (Réclamations)</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Étudiant</th>
+                    <th>Matière & Note</th>
+                    <th>Enseignant de la matière</th>
+                    <th>Explication de l'étudiant</th>
+                    <th>Statut</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reclamations %}
+                <tr>
+                    <td style="color: var(--text-light); font-size: 0.85rem;">{{ r.date_creation|date:"d M Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'user_details' r.etudiant.id %}" style="color: var(--text-dark); font-weight: 600; text-decoration: none;">
+                            {{ r.etudiant.get_full_name }}
+                        </a>
+                    </td>
+                    <td>
+                        <strong>{{ r.note.matiere.nom }}</strong><br>
+                        <span style="color: var(--danger-text); font-weight: 700;">Note : {{ r.note.note }}/20</span>
+                    </td>
+                    <td>
+                        {% if r.note.matiere.enseignant %}
+                            {{ r.note.matiere.enseignant.get_full_name }}
+                        {% else %}
+                            <span style="font-style: italic; color: var(--text-light)">Non assigné</span>
+                        {% endif %}
+                    </td>
+                    <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-light);">{{ r.message }}</td>
+                    <td>
+                        <span class="badge {% if r.statut == 'approuve' %}badge-success{% elif r.statut == 'rejete' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ r.get_statut_display }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        {% if r.statut == 'en_attente' %}
+                        <div style="display: inline-flex; gap: 0.25rem;">
+                            <a href="{% url 'process_reclamation' r.id 'approuve' %}" class="btn-primary btn-sm" style="background-color: var(--success); border: none;">Accepter (Informer Prof)</a>
+                            <a href="{% url 'process_reclamation' r.id 'rejete' %}" class="btn-danger btn-sm">Rejeter</a>
+                        </div>
+                        {% else %}
+                        <span style="font-size: 0.85rem; color: var(--text-light); font-style: italic;">Traité</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-light); padding: 1.5rem;">Aucune réclamation de note.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

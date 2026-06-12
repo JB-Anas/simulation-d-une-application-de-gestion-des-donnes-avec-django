@@ -1,0 +1,185 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Recherche - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Résultats de recherche</h1>
+    {% if query %}
+    <span style="color: var(--text-light); font-size: 0.9rem;">Pour : «&nbsp;<strong style="color: var(--text-dark);">{{ query }}</strong>&nbsp;»</span>
+    {% endif %}
+</div>
+
+{% if not query %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <p style="color: var(--text-light);">Saisissez un terme dans la barre de recherche en haut de page.</p>
+</div>
+{% else %}
+
+{% if user.role == 'admin' %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Utilisateurs ({{ utilisateurs|length }})</h2>
+    </div>
+    {% if utilisateurs %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Nom</th><th>Identifiant</th><th>Email</th><th>Rôle</th><th style="text-align: right;">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for u in utilisateurs %}
+                <tr>
+                    <td><strong>{{ u.get_full_name }}</strong></td>
+                    <td>@{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        <span class="badge {% if u.role == 'admin' %}badge-danger{% elif u.role == 'teacher' %}badge-warning{% else %}badge-success{% endif %}">
+                            {{ u.get_role_display }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'user_details' u.id %}" class="btn-secondary btn-sm">Voir la fiche</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-light); font-size: 0.9rem;">Aucun utilisateur trouvé.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Matières ({{ matieres|length }})</h2>
+    </div>
+    {% if matieres %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Matière</th><th>Coefficient</th><th>Enseignant</th><th style="text-align: right;">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for m in matieres %}
+                <tr>
+                    <td><strong>{{ m.nom }}</strong></td>
+                    <td>{{ m.coefficient }}</td>
+                    <td>{% if m.enseignant %}{{ m.enseignant.get_full_name }}{% else %}<span style="color: var(--text-light); font-style: italic;">Non attribué</span>{% endif %}</td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'admin_edit_matiere' m.id %}" class="btn-secondary btn-sm">Modifier</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-light); font-size: 0.9rem;">Aucune matière trouvée.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if user.role == 'teacher' %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Mes étudiants ({{ etudiants|length }})</h2>
+    </div>
+    {% if etudiants %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Nom</th><th>Identifiant</th><th>Email</th><th style="text-align: right;">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for s in etudiants %}
+                <tr>
+                    <td><strong>{{ s.get_full_name }}</strong></td>
+                    <td>@{{ s.username }}</td>
+                    <td>{{ s.email }}</td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'chat_room' s.id %}" class="btn-secondary btn-sm">Discuter</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-light); font-size: 0.9rem;">Aucun étudiant trouvé.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if user.role != 'admin' %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Notes ({{ notes|length }})</h2>
+    </div>
+    {% if notes %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    {% if user.role == 'teacher' %}<th>Étudiant</th>{% endif %}
+                    <th>Matière</th><th>Note</th><th>Coefficient</th><th>Date de saisie</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in notes %}
+                <tr>
+                    {% if user.role == 'teacher' %}<td><strong>{{ n.etudiant.get_full_name }}</strong></td>{% endif %}
+                    <td>{{ n.matiere.nom }}</td>
+                    <td>
+                        <span style="font-weight: 700; color: {% if n.note >= 10 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+                            {{ n.note }}/20
+                        </span>
+                    </td>
+                    <td>{{ n.matiere.coefficient }}</td>
+                    <td style="color: var(--text-light); font-size: 0.85rem;">{{ n.date_saisie|date:"d M Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-light); font-size: 0.9rem;">Aucune note trouvée.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if user.role == 'student' %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Absences ({{ absences|length }})</h2>
+    </div>
+    {% if absences %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Matière</th><th>Date</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+                {% for a in absences %}
+                <tr>
+                    <td>{{ a.matiere.nom }}</td>
+                    <td>{{ a.date_absence|date:"d M Y" }}</td>
+                    <td>
+                        <span class="badge {% if a.justifiee %}badge-success{% else %}badge-danger{% endif %}">
+                            {% if a.justifiee %}Justifiée{% else %}Non justifiée{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-light); font-size: 0.9rem;">Aucune absence trouvée.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

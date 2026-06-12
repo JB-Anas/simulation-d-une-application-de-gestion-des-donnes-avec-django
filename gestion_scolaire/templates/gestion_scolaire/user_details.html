@@ -1,0 +1,212 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Profil de {{ profile_user.get_full_name }} - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Profil de l'Utilisateur</h1>
+    <a href="{% url 'admin_users' %}" class="btn-secondary">Retour à la liste</a>
+</div>
+
+<div class="dashboard-grid">
+    <!-- User Card -->
+    <div>
+        <div class="card" style="text-align: center;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background-color: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-dark);">{{ profile_user.get_full_name }}</h2>
+            <p style="color: var(--text-light); font-size: 0.85rem; margin-bottom: 0.5rem;">@{{ profile_user.username }}</p>
+            <span class="badge {% if profile_user.role == 'admin' %}badge-danger{% elif profile_user.role == 'teacher' %}badge-warning{% else %}badge-success{% endif %}" style="margin-bottom: 1.25rem;">
+                {{ profile_user.get_role_display }}
+            </span>
+
+            <div style="border-top: 1px solid var(--border); padding-top: 1.25rem; text-align: left; font-size: 0.9rem;">
+                <div style="margin-bottom: 0.75rem;">
+                    <span style="color: var(--text-light); display: block; font-size: 0.8rem;">Adresse Email</span>
+                    <strong>{{ profile_user.email }}</strong>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                    <span style="color: var(--text-light); display: block; font-size: 0.8rem;">Date d'inscription</span>
+                    <strong>{{ profile_user.date_joined|date:"d F Y à H:i" }}</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-light); display: block; font-size: 0.8rem;">Statut du compte</span>
+                    <strong>{% if profile_user.is_active %}Actif{% else %}Désactivé / Bloqué{% endif %}</strong>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="{% url 'toggle_user_active' profile_user.id %}" class="btn-primary" style="width: 100%; background-color: {% if profile_user.is_active %}var(--danger){% else %}var(--success){% endif %}; border: none;">
+                    {% if profile_user.is_active %}Désactiver le compte{% else %}Activer le compte{% endif %}
+                </a>
+                <a href="{% url 'creer_convocation' profile_user.id %}" class="btn-secondary" style="width: 100%;">
+                    Convoquer à mon bureau
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Column (Student or Teacher) -->
+    <div class="grid-col-2">
+        {% if profile_user.role == 'student' %}
+        <!-- Student: Display GPA and Grades -->
+        <div class="card" style="display: flex; justify-content: space-around; text-align: center; align-items: center; padding: 1.5rem;">
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; font-weight: 600;">Moyenne Générale</span>
+                <div style="font-size: 2.25rem; font-weight: 800; color: {% if moyenne >= 12 %}var(--success-text){% else %}var(--danger-text){% endif %}; margin-top: 0.25rem;">
+                    {% if moyenne %}{{ moyenne|floatformat:2 }}{% else %}--{% endif %}/20
+                </div>
+            </div>
+            <div style="width: 1px; height: 50px; background-color: var(--border);"></div>
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; font-weight: 600;">Coefficients accumulés</span>
+                <div style="font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-top: 0.25rem;">
+                    {{ total_coeffs|floatformat:1 }}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Relevé de notes de l'étudiant</h3>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matière</th>
+                            <th>Note / 20</th>
+                            <th>Coefficient</th>
+                            <th>Date d'évaluation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for n in notes %}
+                        <tr>
+                            <td><strong>{{ n.matiere.nom }}</strong></td>
+                            <td>
+                                <span style="font-weight: 700; color: {% if n.note >= 10 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+                                    {{ n.note }}
+                                </span>
+                            </td>
+                            <td>{{ n.matiere.coefficient }}</td>
+                            <td style="color: var(--text-light); font-size: 0.85rem;">{{ n.date_saisie|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-light); padding: 1rem;">Aucune note attribuée à cet étudiant.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Registre des Absences</h3>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Matière</th>
+                            <th>Statut</th>
+                            <th>Justification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ab in absences %}
+                        <tr>
+                            <td>{{ ab.date_absence|date:"d M Y" }}</td>
+                            <td><strong>{{ ab.matiere.nom }}</strong></td>
+                            <td>
+                                <span class="badge {% if ab.justifiee %}badge-success{% else %}badge-danger{% endif %}">
+                                    {% if ab.justifiee %}Justifiée{% else %}Non justifiée{% endif %}
+                                </span>
+                            </td>
+                            <td style="font-size: 0.85rem; color: var(--text-light);">{{ ab.motif|default:"--" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-light); padding: 1rem;">Aucune absence signalée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% elif profile_user.role == 'teacher' %}
+        <!-- Teacher: Display Courses and notes given -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Matières Enseignées</h3>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Matière</th>
+                            <th>Coefficient</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in matieres %}
+                        <tr>
+                            <td>{{ m.id }}</td>
+                            <td><strong>{{ m.nom }}</strong></td>
+                            <td>{{ m.coefficient }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-light); padding: 1rem;">Aucune matière n'a été attribuée à cet enseignant.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Registre des Notes Saisies par cet Enseignant</h3>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Matière</th>
+                            <th>Note / 20</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for n in notes_entered %}
+                        <tr>
+                            <td><strong>{{ n.etudiant.get_full_name }}</strong></td>
+                            <td>{{ n.matiere.nom }}</td>
+                            <td>
+                                <span style="font-weight: 700; color: {% if n.note >= 10 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+                                    {{ n.note }}
+                                </span>
+                            </td>
+                            <td style="color: var(--text-light); font-size: 0.85rem;">{{ n.date_saisie|date:"d M Y H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-light); padding: 1.5rem;">Aucune note saisie.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

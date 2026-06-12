@@ -1,0 +1,383 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Messagerie Chat - Plateforme Scolaire{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        height: 65vh;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg-card);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+        .chat-layout {
+            grid-template-columns: 300px 1fr;
+        }
+    }
+
+    /* Sidebar List */
+    .chat-sidebar {
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-subtle);
+    }
+
+    .sidebar-header {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--text-dark);
+        background-color: var(--bg-card);
+    }
+
+    .user-list {
+        list-style: none;
+        overflow-y: auto;
+        flex-grow: 1;
+    }
+
+    .user-item a {
+        display: flex;
+        flex-direction: column;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border);
+        text-decoration: none;
+        color: var(--text-dark);
+        transition: background-color 0.2s;
+    }
+
+    .user-item a:hover {
+        background-color: var(--bg-hover);
+    }
+
+    .user-item.active a {
+        background-color: var(--primary-soft);
+        border-left: 4px solid var(--primary);
+    }
+
+    .chat-user-name {
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .chat-user-role {
+        font-size: 0.75rem;
+        color: var(--text-light);
+        margin-top: 0.15rem;
+    }
+
+    /* Message Pane */
+    .chat-main {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-card);
+    }
+
+    .chat-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: var(--bg-card);
+    }
+
+    .chat-body {
+        flex-grow: 1;
+        padding: 1.5rem;
+        overflow-y: auto;
+        background-color: var(--bg-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    /* Chat Bubbles */
+    .message-row {
+        display: flex;
+        width: 100%;
+    }
+
+    .message-row.sent {
+        justify-content: flex-end;
+    }
+
+    .message-row.received {
+        justify-content: flex-start;
+    }
+
+    .message-bubble {
+        max-width: 70%;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+    }
+
+    .message-row.sent .message-bubble {
+        background-color: var(--primary);
+        color: #ffffff;
+        border-bottom-right-radius: 0;
+    }
+
+    .message-row.received .message-bubble {
+        background-color: var(--bg-card);
+        color: var(--text-dark);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 0;
+    }
+
+    .message-meta {
+        font-size: 0.7rem;
+        margin-top: 0.35rem;
+        display: block;
+        text-align: right;
+    }
+
+    .message-row.sent .message-meta {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .message-row.received .message-meta {
+        color: var(--text-light);
+    }
+
+    /* Message Input Footer */
+    .chat-footer {
+        padding: 1rem;
+        border-top: 1px solid var(--border);
+        background-color: var(--bg-card);
+    }
+
+    .chat-input-form {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .chat-input {
+        flex-grow: 1;
+        padding: 0.625rem 0.875rem;
+        font-size: 0.9rem;
+        background-color: var(--bg-card);
+        color: var(--text-dark);
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        outline: none;
+    }
+
+    .chat-input:focus {
+        border-color: var(--primary);
+    }
+
+    .placeholder-view {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: var(--text-light);
+        text-align: center;
+        padding: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Messagerie Instantanée</h1>
+</div>
+
+<div class="chat-layout">
+    <!-- Sidebar (User List) -->
+    <div class="chat-sidebar">
+        <div class="sidebar-header">Conversations</div>
+        <ul class="user-list">
+            {% for u in chat_users %}
+            <li class="user-item {% if active_recipient.id == u.id %}active{% endif %}">
+                <a href="{% url 'chat_room' u.id %}">
+                    <span class="chat-user-name">{{ u.first_name }} {{ u.last_name }}</span>
+                    <span class="chat-user-role">{{ u.get_role_display }}</span>
+                </a>
+            </li>
+            {% empty %}
+            <li style="padding: 1rem; color: var(--text-light); text-align: center; font-size: 0.85rem;">Aucun autre utilisateur disponible.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="chat-main">
+        {% if active_recipient %}
+        <!-- Chat Active Header -->
+        <div class="chat-header">
+            <div>
+                <h3 style="font-size: 1rem; font-weight: 600;">{{ active_recipient.get_full_name }}</h3>
+                <span class="chat-user-role">{{ active_recipient.get_role_display }}</span>
+            </div>
+            
+            {% if user.role == 'admin' or user.role == 'teacher' and active_recipient.role == 'student' %}
+            <a href="{% url 'creer_convocation' active_recipient.id %}" class="btn-secondary btn-sm" style="background-color: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border);">
+                Convoquer au bureau
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Chat Messages Body -->
+        <div class="chat-body" id="chatBody">
+            {% for msg in chat_messages %}
+            <div class="message-row {% if msg.sender.id == user.id %}sent{% else %}received{% endif %}">
+                <div class="message-bubble">
+                    <div class="message-text">{{ msg.message }}</div>
+                    <span class="message-meta">{{ msg.timestamp|date:"d/m H:i" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="placeholder-view" id="emptyPlaceholder">
+                <p>Aucun message dans cette conversation. Lancez la discussion !</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Message Input Footer -->
+        <div class="chat-footer">
+            <form class="chat-input-form" id="chatForm" method="post">
+                {% csrf_token %}
+                <input type="text" id="chatInput" class="chat-input" placeholder="Tapez votre message ici..." autocomplete="off" required>
+                <button type="submit" class="btn-primary">Envoyer</button>
+            </form>
+        </div>
+        {% else %}
+        <!-- Chat Placeholder -->
+        <div class="placeholder-view">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-light); margin-bottom: 1rem;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <h2>Messagerie EMSI</h2>
+            <p style="margin-top: 0.5rem; max-width: 300px;">Sélectionnez un utilisateur dans le panneau latéral pour commencer à échanger des messages.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if active_recipient %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const chatBody = document.getElementById('chatBody');
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        
+        // Scroll to the bottom of the chat initially
+        chatBody.scrollTop = chatBody.scrollHeight;
+
+        const recipientId = "{{ active_recipient.id }}";
+        const currentUserId = "{{ user.id }}";
+        let lastMessageCount = 0;
+
+        // Fetch messages via API and render them
+        function fetchMessages() {
+            fetch(`/chat/api/messages/${recipientId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    const messages = data.messages;
+                    
+                    // Only re-render if message count changes
+                    if (messages.length !== lastMessageCount) {
+                        lastMessageCount = messages.length;
+                        
+                        // Clear placeholder if any
+                        const placeholder = document.getElementById('emptyPlaceholder');
+                        if (placeholder) {
+                            placeholder.remove();
+                        }
+                        
+                        chatBody.innerHTML = '';
+                        messages.forEach(msg => {
+                            const isSent = msg.sender_id == currentUserId;
+                            const row = document.createElement('div');
+                            row.className = `message-row ${isSent ? 'sent' : 'received'}`;
+                            
+                            row.innerHTML = `
+                                <div class="message-bubble">
+                                    <div class="message-text">${escapeHTML(msg.message)}</div>
+                                    <span class="message-meta">${msg.timestamp}</span>
+                                </div>
+                            `;
+                            chatBody.appendChild(row);
+                        });
+                        chatBody.scrollTop = chatBody.scrollHeight;
+                    }
+                })
+                .catch(err => console.error("Error fetching messages:", err));
+        }
+
+        // Escape helper to prevent XSS
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // Handle Form Submit (Sending message instantly)
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            // Clear input immediately to make UI responsive
+            chatInput.value = '';
+
+            fetch(`/chat/api/messages/${recipientId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ message: text })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    fetchMessages(); // Force refresh messages
+                }
+            })
+            .catch(err => console.error("Error sending message:", err));
+        });
+
+        // Helper to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Set interval polling every 3 seconds
+        setInterval(fetchMessages, 3000);
+    });
+</script>
+{% endif %}
+{% endblock %}

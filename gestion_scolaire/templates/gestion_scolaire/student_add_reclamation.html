@@ -1,0 +1,38 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Déposer une Réclamation - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="page-header">
+        <h1 class="page-title">Déposer une Réclamation</h1>
+        <a href="{% url 'student_notes' %}" class="btn-secondary">Annuler</a>
+    </div>
+
+    <div class="card">
+        <div style="background-color: var(--danger-soft); border: 1px solid var(--danger-border); padding: 1rem; border-radius: 0.375rem; color: var(--danger-text); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Vous contestez la note de <strong>{{ note.note }}/20</strong> attribuée en <strong>{{ note.matiere.nom }}</strong>.
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div style="color: var(--danger); font-size: 0.8rem; margin-top: 0.25rem;">
+                        {{ field.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem; background-color: var(--danger); border: none;">
+                Soumettre la Réclamation
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

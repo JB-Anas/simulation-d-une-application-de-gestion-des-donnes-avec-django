@@ -1,0 +1,86 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Demande de Documents - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Demande de Documents Administratifs</h1>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Past Requests -->
+    <div class="grid-col-2">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Historique des demandes</h2>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Document</th>
+                            <th>Statut</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in demandes %}
+                        <tr>
+                            <td style="color: var(--text-light); font-size: 0.85rem;">{{ d.date_demande|date:"d M Y à H:i" }}</td>
+                            <td><strong>{{ d.get_type_document_display }}</strong></td>
+                            <td>
+                                <span class="badge {% if d.statut == 'approuve' %}badge-success{% elif d.statut == 'rejete' %}badge-danger{% else %}badge-warning{% endif %}">
+                                    {{ d.get_statut_display }}
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                {% if d.statut == 'en_attente' %}
+                                    <a href="{% url 'student_edit_document' d.id %}" class="btn-secondary btn-sm" style="background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border); text-decoration: none;">
+                                        Modifier
+                                    </a>
+                                {% else %}
+                                    <span style="font-size: 0.85rem; color: var(--text-light); font-style: italic;">Traité</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-light); padding: 1.5rem;">Aucune demande effectuée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Form -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Nouvelle Demande</h2>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div style="color: var(--danger); font-size: 0.8rem; margin-top: 0.25rem;">
+                            {{ field.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                    Envoyer la demande
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

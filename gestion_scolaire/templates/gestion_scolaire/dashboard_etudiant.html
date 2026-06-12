@@ -1,0 +1,219 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Mon Espace Étudiant - Plateforme Scolaire{% endblock %}
+
+{% block extra_css %}
+<style>
+    .student-welcome {
+        background: linear-gradient(135deg, #4880FF 0%, #2B5DD6 100%);
+        color: white;
+        border: none;
+        margin-bottom: 2rem;
+    }
+    
+    .gpa-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .gpa-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 0.5rem 0;
+        line-height: 1;
+    }
+
+    .gpa-value.success { color: var(--success-text); }
+    .gpa-value.warning { color: var(--warning-text); }
+    .gpa-value.danger { color: var(--danger-text); }
+
+    .gpa-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 250px;
+        width: 100%;
+    }
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card student-welcome">
+    <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Espace Étudiant</h1>
+    <p style="font-size: 0.95rem; opacity: 0.9;">Bienvenue, <strong>{{ user.first_name }} {{ user.last_name }}</strong>. Suivez vos performances, vos absences, et vos demandes administratives.</p>
+</div>
+
+<!-- Overview Stats Grid -->
+<div class="stats-row">
+    <div class="gpa-card">
+        <div class="gpa-label">Moyenne Générale Pondérée</div>
+        <div class="gpa-value {% if moyenne >= 12 %}success{% elif moyenne >= 10 %}warning{% else %}danger{% endif %}">
+            {% if moyenne %}
+                {{ moyenne|floatformat:2 }}<span style="font-size: 1.25rem; font-weight: 500;">/20</span>
+            {% else %}
+                --
+            {% endif %}
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-light); font-weight: 500;">
+            {% if moyenne %}
+                Félicitations, semestre validé !
+            {% else %}
+                Pas de note enregistrée.
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="gpa-card">
+        <div class="gpa-label">Coefficients</div>
+        <div class="gpa-value" style="color: var(--primary);">
+            {{ total_coeffs|floatformat:1 }}
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-light); font-weight: 500;">
+            Crédits cumulés.
+        </div>
+    </div>
+
+    <div class="gpa-card">
+        <div class="gpa-label">Absences Signalées</div>
+        <div class="gpa-value" style="color: {% if absences_non_just > 0 %}var(--danger){% else %}var(--success){% endif %};">
+            {{ absences_count }}
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-light); font-weight: 500;">
+            Dont {{ absences_non_just }} non justifiée(s).
+        </div>
+    </div>
+
+    <div class="gpa-card">
+        <div class="gpa-label">Convocations en attente</div>
+        <div class="gpa-value" style="color: {% if convocations_count > 0 %}var(--warning){% else %}var(--success){% endif %};">
+            {{ convocations_count }}
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-light); font-weight: 500;">
+            Rendez-vous bureau.
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Visual Performance Chart -->
+    <div class="grid-col-2">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Performance Académique</h2>
+                <a href="{% url 'student_notes' %}" class="btn-secondary btn-sm">Détail des notes</a>
+            </div>
+            {% if chart_data %}
+            <div class="chart-container">
+                <canvas id="gradeChart"></canvas>
+            </div>
+            {% else %}
+            <p style="font-size: 0.875rem; color: var(--text-light); text-align: center; padding: 2rem 0;">
+                Aucune note enregistrée pour le moment.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Navigation Link Card -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Liens Utiles</h2>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <a href="{% url 'student_documents' %}" class="btn-primary" style="width: 100%;">
+                    Demander un Document
+                </a>
+                <a href="{% url 'student_absences' %}" class="btn-secondary" style="width: 100%;">
+                    Justifier une Absence
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if chart_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('gradeChart').getContext('2d');
+        const labels = {{ chart_labels|safe }};
+        const data = {{ chart_data|safe }};
+
+        // Couleurs du graphique pilotées par le thème (clair / sombre).
+        function chartThemeColors() {
+            const styles = getComputedStyle(document.documentElement);
+            return {
+                grid: styles.getPropertyValue('--border').trim(),
+                ticks: styles.getPropertyValue('--text-light').trim()
+            };
+        }
+        const themeColors = chartThemeColors();
+
+        const gradeChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Note (/20)',
+                    data: data,
+                    backgroundColor: 'rgba(72, 128, 255, 0.65)',
+                    borderColor: 'rgba(72, 128, 255, 1)',
+                    borderWidth: 1.5,
+                    borderRadius: 4,
+                    barPercentage: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 20,
+                        ticks: { stepSize: 5, color: themeColors.ticks },
+                        grid: { color: themeColors.grid }
+                    },
+                    x: {
+                        ticks: { color: themeColors.ticks },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('themechange', function () {
+            const colors = chartThemeColors();
+            gradeChart.options.scales.y.grid.color = colors.grid;
+            gradeChart.options.scales.y.ticks.color = colors.ticks;
+            gradeChart.options.scales.x.ticks.color = colors.ticks;
+            gradeChart.update();
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

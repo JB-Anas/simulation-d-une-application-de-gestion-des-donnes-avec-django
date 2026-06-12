@@ -1,0 +1,59 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Carnet de Notes - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Carnet de Notes</h1>
+    <a href="{% url 'teacher_add_note' %}" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Saisir des Notes
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date d'évaluation</th>
+                    <th>Étudiant</th>
+                    <th>Matière</th>
+                    <th>Note / 20</th>
+                    <th>Coefficient</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in notes %}
+                <tr>
+                    <td style="color: var(--text-light); font-size: 0.85rem;">{{ n.date_saisie|date:"d M Y à H:i" }}</td>
+                    <td><strong>{{ n.etudiant.get_full_name }}</strong> (@{{ n.etudiant.username }})</td>
+                    <td>{{ n.matiere.nom }}</td>
+                    <td>
+                        <span style="font-weight: 700; font-size: 1.1rem; color: {% if n.note >= 10 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+                            {{ n.note }}
+                        </span>
+                    </td>
+                    <td>{{ n.matiere.coefficient }}</td>
+                    <td style="text-align: right;">
+                        <div style="display: inline-flex; gap: 0.25rem;">
+                            <a href="{% url 'teacher_edit_note' n.id %}" class="btn-secondary btn-sm" style="background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border);">
+                                Modifier
+                            </a>
+                            <a href="{% url 'supprimer_note' n.id %}" class="btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir retirer cette note ?')">
+                                Supprimer
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-light); padding: 2rem;">Aucune note n'a été saisie dans votre carnet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

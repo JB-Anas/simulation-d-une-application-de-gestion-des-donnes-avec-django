@@ -1,0 +1,38 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Convoquer un Utilisateur - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="page-header">
+        <h1 class="page-title">Convoquer à mon bureau</h1>
+        <a href="{% url 'dashboard' %}" class="btn-secondary">Annuler</a>
+    </div>
+
+    <div class="card">
+        <div style="background-color: var(--warning-soft); border: 1px solid var(--warning-border); padding: 1rem; border-radius: 0.375rem; color: var(--warning-text); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Destinataire : <strong>{{ recipient.get_full_name }}</strong> ({{ recipient.get_role_display }})
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div style="color: var(--danger); font-size: 0.8rem; margin-top: 0.25rem;">
+                        {{ field.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem; background-color: var(--warning); color: var(--text-dark); border: none;">
+                Envoyer la Convocation
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

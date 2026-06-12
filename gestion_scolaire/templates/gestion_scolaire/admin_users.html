@@ -1,0 +1,214 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Gestion des Utilisateurs - Plateforme Scolaire{% endblock %}
+
+{% block extra_css %}
+<style>
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 22px;
+    }
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: var(--bg-hover-strong);
+        transition: .3s;
+        border-radius: 9999px;
+    }
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 16px; width: 16px;
+        left: 3px; bottom: 3px;
+        background-color: white;
+        transition: .3s;
+        border-radius: 50%;
+    }
+    input:checked + .slider {
+        background-color: var(--success);
+    }
+    input:checked + .slider:before {
+        transform: translateX(22px);
+    }
+    .btn-action-group {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Gestion des Utilisateurs</h1>
+    <a href="{% url 'admin_add_user' %}" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Ajouter un Utilisateur
+    </a>
+</div>
+
+<!-- Students Section -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Étudiants</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Nom Complet</th>
+                    <th>Email</th>
+                    <th>Statut de Connexion</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td><strong>{{ s.username }}</strong></td>
+                    <td>{{ s.first_name }} {{ s.last_name }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>
+                        <a href="{% url 'toggle_user_active' s.id %}" style="display: inline-block; vertical-align: middle;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" {% if s.is_active %}checked{% endif %} disabled>
+                                <span class="slider"></span>
+                            </label>
+                        </a>
+                        <span style="font-size: 0.85rem; font-weight: 500; margin-left: 0.5rem; color: {% if s.is_active %}var(--success-text){% else %}var(--danger-text){% endif %};">
+                            {% if s.is_active %}Actif{% else %}Désactivé{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-action-group">
+                            <a href="{% url 'user_details' s.id %}" class="btn-secondary btn-sm">Profil</a>
+                            <a href="{% url 'admin_edit_user' s.id %}" class="btn-secondary btn-sm" style="background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border);">Modifier</a>
+                            <a href="{% url 'creer_convocation' s.id %}" class="btn-primary btn-sm" style="background-color: var(--warning); border: none;">Convoquer</a>
+                            <a href="{% url 'supprimer_utilisateur' s.id %}" class="btn-danger btn-sm" onclick="return confirm('Supprimer cet étudiant ?')">Supprimer</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-light);">Aucun étudiant enregistré.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Teachers Section -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Enseignants</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Nom Complet</th>
+                    <th>Email</th>
+                    <th>Statut de Connexion</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in teachers %}
+                <tr>
+                    <td><strong>{{ t.username }}</strong></td>
+                    <td>{{ t.first_name }} {{ t.last_name }}</td>
+                    <td>{{ t.email }}</td>
+                    <td>
+                        <a href="{% url 'toggle_user_active' t.id %}" style="display: inline-block; vertical-align: middle;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" {% if t.is_active %}checked{% endif %} disabled>
+                                <span class="slider"></span>
+                            </label>
+                        </a>
+                        <span style="font-size: 0.85rem; font-weight: 500; margin-left: 0.5rem; color: {% if t.is_active %}var(--success-text){% else %}var(--danger-text){% endif %};">
+                            {% if t.is_active %}Actif{% else %}Désactivé{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-action-group">
+                            <a href="{% url 'user_details' t.id %}" class="btn-secondary btn-sm">Profil</a>
+                            <a href="{% url 'admin_edit_user' t.id %}" class="btn-secondary btn-sm" style="background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border);">Modifier</a>
+                            <a href="{% url 'creer_convocation' t.id %}" class="btn-primary btn-sm" style="background-color: var(--warning); border: none;">Convoquer</a>
+                            <a href="{% url 'supprimer_utilisateur' t.id %}" class="btn-danger btn-sm" onclick="return confirm('Supprimer cet enseignant ?')">Supprimer</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-light);">Aucun enseignant enregistré.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Admins Section -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Administrateurs</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Nom Complet</th>
+                    <th>Email</th>
+                    <th>Statut de Connexion</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in admins %}
+                <tr>
+                    <td><strong>{{ a.username }}</strong></td>
+                    <td>{{ a.first_name }} {{ a.last_name }}</td>
+                    <td>{{ a.email }}</td>
+                    <td>
+                        {% if a != request.user %}
+                        <a href="{% url 'toggle_user_active' a.id %}" style="display: inline-block; vertical-align: middle;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" {% if a.is_active %}checked{% endif %} disabled>
+                                <span class="slider"></span>
+                            </label>
+                        </a>
+                        <span style="font-size: 0.85rem; font-weight: 500; margin-left: 0.5rem; color: {% if a.is_active %}var(--success-text){% else %}var(--danger-text){% endif %};">
+                            {% if a.is_active %}Actif{% else %}Désactivé{% endif %}
+                        </span>
+                        {% else %}
+                        <span class="badge badge-success">Actif (Vous)</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-action-group">
+                            <a href="{% url 'user_details' a.id %}" class="btn-secondary btn-sm">Détails</a>
+                            {% if a != request.user %}
+                            <a href="{% url 'admin_edit_user' a.id %}" class="btn-secondary btn-sm" style="background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border);">Modifier</a>
+                            <a href="{% url 'supprimer_utilisateur' a.id %}" class="btn-danger btn-sm" onclick="return confirm('Supprimer cet administrateur ?')">Supprimer</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

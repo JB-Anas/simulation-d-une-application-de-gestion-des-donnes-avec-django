@@ -1,0 +1,62 @@
+{% extends 'gestion_scolaire/base.html' %}
+
+{% block title %}Mes Convocations - Plateforme Scolaire{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Mes Convocations Administratives & Pédagogiques</h1>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Rendez-vous Bureau Reçus</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date d'envoi</th>
+                    <th>Émetteur</th>
+                    <th>Message / Consignes</th>
+                    <th>Statut</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in convocations %}
+                <tr style="{% if c.statut == 'en_attente' %}background-color: var(--warning-soft); font-weight: 500;{% endif %}">
+                    <td style="color: var(--text-light); font-size: 0.85rem;">{{ c.date_sent|date:"d M Y à H:i" }}</td>
+                    <td>
+                        <strong>{{ c.sender.get_full_name }}</strong><br>
+                        <span class="badge {% if c.sender.role == 'admin' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ c.sender.get_role_display }}
+                        </span>
+                    </td>
+                    <td style="max-width: 400px; color: var(--text-dark); font-size: 0.9rem;">
+                        {{ c.message }}
+                    </td>
+                    <td>
+                        <span class="badge {% if c.statut == 'lu' %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ c.get_statut_display }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        {% if c.statut == 'en_attente' %}
+                        <a href="{% url 'read_convocation' c.id %}" class="btn-primary btn-sm" style="background-color: var(--success); border: none;">
+                            Marquer comme lu
+                        </a>
+                        {% else %}
+                        <span style="font-size: 0.85rem; color: var(--text-light); font-style: italic;">Confirmé</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-light); padding: 2rem;">Vous n'avez reçu aucune convocation.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

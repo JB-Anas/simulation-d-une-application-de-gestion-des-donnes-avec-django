@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+*.log
+staticfiles/
+media/
+
+# Asset vendorisé (retéléchargé automatiquement par run.py au premier lancement)
+gestion_scolaire/static/gestion_scolaire/js/three.module.min.js
+
+# Scripts et sorties temporaires
+_tmp_*
+
+# Maquettes de référence Figma (volumineuses) — retirer cette ligne pour les versionner
+DashStack - Free Admin Dashboard UI Kit*/
+
+# IDE / OS
+.vscode/
+.claude/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code (réglages locaux uniquement)
+.claude/settings.local.json

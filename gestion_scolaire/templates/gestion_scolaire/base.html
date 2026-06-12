@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion Scolaire{% endblock %}</title>
+    <!-- Google Font: Nunito Sans (police du design system DashStack) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        // Applique le thème sauvegardé AVANT le premier rendu (évite le flash).
+        (function () {
+            var theme = localStorage.getItem('theme');
+            if (!theme) {
+                theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        /* ===== Design system DashStack — thème clair ===== */
+        :root {
+            color-scheme: light;
+            --primary: #4880FF;
+            --primary-hover: #3B71E8;
+            --primary-soft: rgba(72, 128, 255, 0.14);
+            --primary-border: rgba(72, 128, 255, 0.4);
+            --bg-main: #F5F6FA;
+            --bg-card: #FFFFFF;
+            --bg-input: #F5F6FA;
+            --bg-subtle: #F1F4F9;
+            --bg-hover: #EDF1F7;
+            --bg-hover-strong: #E0E6EF;
+            --text-dark: #202224;
+            --text-light: #7C828A;
+            --border: #E4E7EC;
+            --success: #00B69B;
+            --danger: #EF3826;
+            --warning: #FFA756;
+            --success-soft: rgba(0, 182, 155, 0.15);
+            --success-border: rgba(0, 182, 155, 0.4);
+            --success-text: #008F7A;
+            --danger-soft: rgba(239, 56, 38, 0.12);
+            --danger-border: rgba(239, 56, 38, 0.4);
+            --danger-text: #D6301C;
+            --warning-soft: rgba(255, 167, 86, 0.18);
+            --warning-border: rgba(255, 167, 86, 0.5);
+            --warning-text: #C97316;
+            --info-soft: rgba(72, 128, 255, 0.12);
+            --info-border: rgba(72, 128, 255, 0.35);
+            --info-text: #3B71E8;
+            --radius: 14px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+        }
+
+        /* ===== Design system DashStack — thème sombre (maquettes "Dark") ===== */
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --primary: #4880FF;
+            --primary-hover: #6499FF;
+            --primary-soft: rgba(72, 128, 255, 0.2);
+            --primary-border: rgba(72, 128, 255, 0.45);
+            --bg-main: #1B2431;
+            --bg-card: #273142;
+            --bg-input: #323D4E;
+            --bg-subtle: #323D4E;
+            --bg-hover: #313D50;
+            --bg-hover-strong: #3A4861;
+            --text-dark: #F4F7FE;
+            --text-light: #A0AEC0;
+            --border: #313D4F;
+            --success-soft: rgba(0, 182, 155, 0.16);
+            --success-border: rgba(0, 182, 155, 0.45);
+            --success-text: #00B69B;
+            --danger-soft: rgba(239, 56, 38, 0.16);
+            --danger-border: rgba(239, 56, 38, 0.45);
+            --danger-text: #FF7A6E;
+            --warning-soft: rgba(255, 167, 86, 0.16);
+            --warning-border: rgba(255, 167, 86, 0.45);
+            --warning-text: #FFA756;
+            --info-soft: rgba(72, 128, 255, 0.16);
+            --info-border: rgba(72, 128, 255, 0.45);
+            --info-text: #79A3FF;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.45), 0 2px 4px -2px rgb(0 0 0 / 0.45);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* ===== Coquille DashStack : sidebar fixe + zone principale ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 240px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1rem 0;
+            z-index: 100;
+            overflow-y: auto;
+            transition: transform 0.25s ease, background-color 0.25s ease;
+        }
+
+        .sidebar-logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 0.5rem 1rem 1.25rem;
+            color: var(--text-dark);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-logo span { color: var(--primary); }
+
+        .sidebar-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 0 1rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-dark);
+        }
+
+        .sidebar-nav li.active a {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .sidebar-section {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            padding: 1.25rem 2rem 0.5rem;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 1rem 1rem 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .sidebar-bottom a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .sidebar-bottom a:hover {
+            background-color: var(--danger-soft);
+            color: var(--danger-text);
+        }
+
+        .main-wrap {
+            margin-left: 240px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.no-sidebar .main-wrap { margin-left: 0; }
+
+        /* ===== Barre supérieure ===== */
+        .topbar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            transition: background-color 0.25s ease;
+        }
+
+        .burger {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            width: 2.4rem;
+            height: 2.4rem;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .topbar-brand {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-decoration: none;
+        }
+
+        .topbar-brand span { color: var(--primary); }
+
+        .search-form {
+            flex: 1;
+            max-width: 420px;
+            position: relative;
+        }
+
+        .search-form svg {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.55rem 1rem 0.55rem 2.5rem;
+            font-size: 0.85rem;
+            font-family: inherit;
+            background-color: var(--bg-input);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus { border-color: var(--primary); }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .user-avatar {
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 50%;
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+
+        .user-info { line-height: 1.25; }
+
+        .username {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+        }
+
+        .role-badge {
+            font-size: 0.72rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: var(--danger-soft);
+            color: var(--danger-text);
+            border-color: var(--danger-border);
+        }
+
+        /* Bouton mode sombre / clair */
+        .theme-toggle {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            width: 2.4rem;
+            height: 2.4rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-dark);
+        }
+
+        .theme-toggle .icon-sun { display: none; }
+        [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+        [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+        /* ===== Contenu ===== */
+        .container {
+            padding: 1.75rem 2rem;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        body.no-sidebar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .alert-container { margin-bottom: 1.5rem; }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success { background-color: var(--success-soft); color: var(--success-text); border-color: var(--success-border); }
+        .alert-error, .alert-danger { background-color: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-border); }
+        .alert-info { background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border); }
+        .alert-warning { background-color: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border); }
+
+        footer {
+            padding: 1.25rem 2rem;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.82rem;
+            margin-top: auto;
+        }
+
+        /* ===== Cartes ===== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* ===== Formulaires ===== */
+        .form-group { margin-bottom: 1.25rem; }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .form-control, .form-select {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background-color: var(--bg-input);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        /* ===== Boutons ===== */
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.65rem 1.4rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: inherit;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-light);
+            padding: 0.65rem 1.4rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-dark);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-family: inherit;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-decoration: none;
+            transition: opacity 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-danger:hover { opacity: 0.9; }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        /* ===== Tableaux (style DashStack) ===== */
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--bg-subtle);
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.85rem 1rem;
+            border-bottom: none;
+        }
+
+        th:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+        th:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: var(--bg-hover); }
+
+        /* ===== Pastilles de statut (chips pleines DashStack) ===== */
+        .badge {
+            font-size: 0.72rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            display: inline-block;
+            color: #ffffff;
+        }
+
+        .badge-success { background-color: #00B69B; }
+        .badge-danger { background-color: #EF3826; }
+        .badge-warning { background-color: #FFA756; }
+        .badge-info { background-color: var(--primary); }
+
+        /* ===== Mises en page des dashboards ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-grid { grid-template-columns: repeat(3, 1fr); }
+            .grid-col-2 { grid-column: span 2; }
+        }
+
+        /* ===== Responsive : sidebar escamotable ===== */
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            body.sidebar-open .sidebar { transform: translateX(0); box-shadow: var(--shadow-lg); }
+            .main-wrap { margin-left: 0; }
+            .burger { display: inline-flex; }
+            .user-info { display: none; }
+            .container { padding: 1.25rem 1rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if not user.is_authenticated %}no-sidebar{% endif %}">
+
+    {% if user.is_authenticated %}
+    <aside class="sidebar">
+        <a href="{% url 'dashboard' %}" class="sidebar-logo">Plateforme<span>EMSI</span></a>
+        <ul class="sidebar-nav">
+            {% if user.role == 'admin' %}
+                <li class="{% if request.resolver_match.url_name == 'dashboard_admin' %}active{% endif %}">
+                    <a href="{% url 'dashboard_admin' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        Vue générale
+                    </a>
+                </li>
+                <li class="{% if 'utilisateurs' in request.path %}active{% endif %}">
+                    <a href="{% url 'admin_users' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Utilisateurs
+                    </a>
+                </li>
+                <li class="{% if 'matieres' in request.path %}active{% endif %}">
+                    <a href="{% url 'admin_matieres' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        Matières
+                    </a>
+                </li>
+                <li class="{% if 'demandes' in request.path %}active{% endif %}">
+                    <a href="{% url 'admin_requests' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Demandes
+                    </a>
+                </li>
+            {% elif user.role == 'teacher' %}
+                <li class="{% if request.resolver_match.url_name == 'dashboard_enseignant' %}active{% endif %}">
+                    <a href="{% url 'dashboard_enseignant' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        Vue générale
+                    </a>
+                </li>
+                <li class="{% if 'etudiants' in request.path %}active{% endif %}">
+                    <a href="{% url 'teacher_students' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+                        Mes Étudiants
+                    </a>
+                </li>
+                <li class="{% if 'notes' in request.path %}active{% endif %}">
+                    <a href="{% url 'teacher_notes' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        Carnet de Notes
+                    </a>
+                </li>
+                <li class="{% if 'convocations' in request.path %}active{% endif %}">
+                    <a href="{% url 'teacher_convocations' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+                        Convocations
+                    </a>
+                </li>
+            {% elif user.role == 'student' %}
+                <li class="{% if request.resolver_match.url_name == 'dashboard_etudiant' %}active{% endif %}">
+                    <a href="{% url 'dashboard_etudiant' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        Vue générale
+                    </a>
+                </li>
+                <li class="{% if 'notes' in request.path %}active{% endif %}">
+                    <a href="{% url 'student_notes' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        Mes Notes
+                    </a>
+                </li>
+                <li class="{% if 'absences' in request.path %}active{% endif %}">
+                    <a href="{% url 'student_absences' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Absences
+                    </a>
+                </li>
+                <li class="{% if 'documents' in request.path %}active{% endif %}">
+                    <a href="{% url 'student_documents' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Demandes Admin.
+                    </a>
+                </li>
+                <li class="{% if 'convocations' in request.path %}active{% endif %}">
+                    <a href="{% url 'student_convocations' %}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        Convocations
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+
+        <div class="sidebar-section">Pages</div>
+        <ul class="sidebar-nav">
+            <li class="{% if 'chat' in request.path %}active{% endif %}">
+                <a href="{% url 'chat_index' %}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Messagerie Chat
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-bottom">
+            <a href="{% url 'deconnexion' %}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Déconnexion
+            </a>
+        </div>
+    </aside>
+    {% endif %}
+
+    <div class="main-wrap">
+        <header class="topbar">
+            {% if user.is_authenticated %}
+            <button type="button" class="burger" id="burger" aria-label="Ouvrir le menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <form class="search-form" method="get" action="{% url 'recherche' %}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" name="q" class="search-input" placeholder="Rechercher..." value="{{ request.GET.q|default:'' }}" aria-label="Rechercher">
+            </form>
+            {% else %}
+            <a href="{% url 'connexion' %}" class="topbar-brand">Plateforme<span>EMSI</span></a>
+            {% endif %}
+
+            <div class="topbar-right">
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Basculer entre mode sombre et clair" title="Mode sombre / clair">
+                    <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                </button>
+                {% if user.is_authenticated %}
+                <div class="user-chip">
+                    <div class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+                    <div class="user-info">
+                        <div class="username">{{ user.first_name }} {{ user.last_name }}</div>
+                        <span class="role-badge">{{ user.get_role_display }}</span>
+                    </div>
+                </div>
+                <a href="{% url 'deconnexion' %}" class="btn-logout">Déconnexion</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="container">
+            {% if messages %}
+            <div class="alert-container">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}error{% else %}{{ message.tags }}{% endif %}">
+                    {% if message.tags == 'success' %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    {% elif message.tags == 'error' %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    {% endif %}
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Simulation de Gestion Scolaire. EMSI - 3ème Année.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', function () {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            // Permet aux composants JS (graphiques, fond animé...) de réagir au changement.
+            document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+        });
+
+        var burger = document.getElementById('burger');
+        if (burger) {
+            burger.addEventListener('click', function () {
+                document.body.classList.toggle('sidebar-open');
+            });
+        }
+    </script>
+
+</body>
+</html>
